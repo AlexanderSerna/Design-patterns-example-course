@@ -33,7 +33,21 @@ type LogLevel = 'info' | 'warn' | 'error';
 function createLogger(level: LogLevel) {
   // Retorna una función que recibe el "message" como argumento
   // Completar: implementar el logger con formato y color para cada nivel
-  throw new Error('Not implemented');
+  return function(message:string) {
+    const logColor = {
+      info: COLORS.white,
+      warn: COLORS.yellow,
+      error: COLORS.red
+    }
+
+     const logger = {
+      info: `%c[INFO:${formatDate(new Date())}] ${message}`,
+      warn: `%c[WARNING:${formatDate(new Date())}] ${message}`,
+      error: `%c[ERROR:${formatDate(new Date())}] ${message}`
+     }
+
+     return console.log(logger[level],logColor[level])
+  }
 }
 
 // Ejemplo de uso

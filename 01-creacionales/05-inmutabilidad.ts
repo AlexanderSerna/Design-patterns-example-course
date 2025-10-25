@@ -6,3 +6,117 @@
  *  * Es útil para mantener un historial de estados en aplicaciones interactivas.
  *
  */
+
+import { COLORS } from "../helpers/colors.ts";
+
+class CodeEditorState {
+    
+    constructor(
+        readonly content:string,  
+        readonly cursorPosition:number,  
+        readonly unsavechanges: boolean) {}
+    
+        copyWith(
+            {
+                content,
+                cursorPosition,
+                unsavechanges
+            }:Partial<CodeEditorState>
+        ):CodeEditorState{
+
+            return new CodeEditorState(
+                content ?? this.content,
+                cursorPosition ?? this.cursorPosition,
+                unsavechanges ?? this.unsavechanges
+            )
+        }
+
+        displayState():void {
+            console.log(`\n %cEstado del editor :`,COLORS.blue);
+            console.log(`
+                Contenido: ${ this.content } \n
+                Cursor Pos : ${ this.cursorPosition } \n
+                Unsaved changes : ${ this.unsavechanges }
+                `)
+        }
+}
+
+
+class CodeEditorHistory {
+    private history: CodeEditorState[] = []
+    private currentIndex: number = -1;
+
+
+    // save state
+    save(state:CodeEditorState):void {
+        if( this.currentIndex < this.history.length -1) {
+            this.history.slice(0,this.currentIndex + 1);
+        }
+        this.history.push(state);
+        this.currentIndex++;
+    }
+
+    undo(): CodeEditorState | null {
+        if(this.currentIndex > 0 ) {
+            this.currentIndex --;
+            return this.history[this.currentIndex];
+        }
+        return null
+    }
+
+    // travel to future
+    redo():CodeEditorState | null {
+        if(this.currentIndex < this.history.length - 1){
+            this.currentIndex++;
+            return this.history[this.currentIndex]
+        }
+        return null;
+    }
+
+
+}
+
+
+function main() {
+    const history = new CodeEditorHistory();
+    let editorState = new CodeEditorState(
+        "Console.log('Hola Mundo');",
+        2,
+        false
+    );
+
+    history.save(editorState);
+    console.log(" state initial")
+    editorState.displayState()
+
+    editorState = editorState.copyWith({
+        content: "Console.log('Hola mundo'); \n console.log('Nueva linea de codigo');",
+        cursorPosition: 3,
+        unsavechanges: false
+    });
+
+    history.save(editorState);
+
+    console.log( "\n %cdespues del primer cambio",COLORS.blue);
+    editorState.displayState();
+
+    console.log("\n Cambio de cursor");
+    editorState = editorState.copyWith({
+        cursorPosition: 5
+    });
+    history.save(editorState);
+    editorState.displayState();
+
+    console.log("\n Despues del Undo");
+    editorState = history.undo()!;
+    editorState.displayState();
+
+    console.log("\n Despues del redo");
+    editorState = history.redo()!;
+    editorState.displayState();
+
+
+}
+
+main();
+
