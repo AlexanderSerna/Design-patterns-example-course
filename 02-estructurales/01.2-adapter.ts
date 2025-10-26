@@ -45,18 +45,25 @@ class MercadoPagoService {
 // 3. Clases Adaptadoras
 
 // Adaptador para PayPal
-class PayPalAdapter {
-  // TODO: Implementar la interfaz PaymentProcessor
+class PayPalAdapter implements PaymentProcessor {
+  processPayment(amount: number): void {
+    new PayPalService().sendPayment(amount);
+  }
 }
 
 // Adaptador para Stripe
-class StripeAdapter {
-  // TODO: Implementar la interfaz PaymentProcessor
+class StripeAdapter implements PaymentProcessor {
+  processPayment(amount: number): void {
+    new StripeService().makeCharge(amount);
+  }
+
 }
 
 // Adaptador para MercadoPago
-class MercadoPagoAdapter {
-  // TODO: Implementar la interfaz PaymentProcessor
+class MercadoPagoAdapter implements PaymentProcessor  {
+  processPayment(amount: number): void {
+    new MercadoPagoService().pay(amount);
+  }
 }
 
 // 4. Código Cliente para probar el Adapter
